@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWIN ATLAS — 16 Scenes, 143 Differences, Chain Relay</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #10142b; color: #f2f4ff; font-family: "Segoe UI", system-ui, Arial, sans-serif; overflow: hidden; }
+  #app { width: 1280px; height: 800px; margin: 0 auto; padding: 10px 14px; background: radial-gradient(1100px 620px at 30% -10%, #2b3568, #10142b 70%); position: relative; }
+  header { display: flex; align-items: center; gap: 14px; }
+  h1 { font-size: 30px; letter-spacing: 2px; color: #ffe66d; text-shadow: 2px 2px 0 #b3541e; white-space: nowrap; }
+  h1 small { display: block; font-size: 12.5px; letter-spacing: 1.6px; color: #b9c6ff; text-shadow: none; }
+  .chip { background: #1d2450; border: 2px solid #46539e; border-radius: 10px; padding: 5px 12px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .chip b { color: #ffe66d; }
+  #objective { margin: 6px 0; background: #ffe66d; color: #23203a; border-radius: 10px; padding: 6px 14px; font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; }
+  #objective span:last-child { color: #b3541e; }
+  main { display: flex; gap: 12px; }
+  #panels { display: flex; gap: 12px; }
+  .panel { background: #0b0f26; border: 3px solid #46539e; border-radius: 14px; padding: 6px; }
+  .panel label { display: flex; justify-content: space-between; font-weight: 800; letter-spacing: 1.4px; font-size: 14px; padding: 1px 4px 5px; }
+  .panel label em { font-style: normal; color: #2ee66b; }
+  canvas { display: block; border-radius: 9px; cursor: crosshair; }
+  aside { width: 300px; display: flex; flex-direction: column; gap: 6px; }
+  .card { background: #1a2050; border: 2px solid #3c478c; border-radius: 12px; padding: 6px 12px; }
+  .card h2 { font-size: 12px; letter-spacing: 2px; color: #9fb0ff; margin-bottom: 3px; }
+  .big { font-size: 26px; font-weight: 900; line-height: 1.05; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .bar { height: 14px; background: #0b0f26; border-radius: 7px; overflow: hidden; border: 1px solid #46539e; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #2ee66b, #ffe66d); }
+  #chainbar i { background: linear-gradient(90deg, #ff2e88, #ff9f1c, #ffe66d); }
+  #map { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  #map span { text-align: center; font-size: 12.5px; font-weight: 800; padding: 4px 0; border-radius: 6px; background: #0b0f26; border: 1.5px solid #3c478c; color: #8fa0e8; }
+  #map span.done { background: #14532d; color: #2ee66b; border-color: #2ee66b; }
+  #map span.now { background: #ffe66d; color: #23203a; border-color: #fff; }
+  #badges { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 12px; font-weight: 700; }
+  #badges span { background: #0b0f26; border: 1.5px solid #3c478c; border-radius: 6px; padding: 3px 6px; color: #7787c9; }
+  #badges span.on { color: #ffe66d; border-color: #ffe66d; }
+  #log { font-size: 12.5px; line-height: 1.4; min-height: 52px; color: #d7deff; }
+  #log b { color: #2ee66b; } #log .bad { color: #ff6b81; }
+  .controls { font-size: 12.5px; line-height: 1.55; color: #c3cdf5; }
+  .controls b { background: #0b0f26; border: 1px solid #46539e; border-radius: 4px; padding: 0 5px; color: #fff; }
+  button { background: #ffe66d; color: #23203a; border: 0; border-radius: 9px; font-weight: 900; font-size: 15px; padding: 9px 6px; cursor: pointer; flex: 1; }
+  button.alt { background: #2a3373; color: #e6ebff; border: 2px solid #46539e; }
+  .btns { display: flex; gap: 7px; }
+  #overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(8,10,28,.55); }
+  #overlay .box { background: #1d2450; border: 4px solid #ffe66d; border-radius: 20px; padding: 30px 46px; text-align: center; box-shadow: 0 18px 60px #000; }
+  #overlay h2 { font-size: 44px; color: #ffe66d; letter-spacing: 1px; }
+  #overlay p { font-size: 19px; margin: 8px 0 16px; line-height: 1.5; }
+  #toast { position: absolute; left: 50%; top: 118px; transform: translateX(-50%); background: #ff2e88; color: #fff; font-weight: 900; font-size: 20px; padding: 7px 20px; border-radius: 999px; display: none; box-shadow: 0 6px 24px #0008; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>TWIN ATLAS<small>SPOT THE DIFFERENCE · CHAIN RELAY</small></h1>
+    <div class="chip">SCENE <b id="sceneNo">1 / 16</b></div>
+    <div class="chip"><b id="sceneName">Harbor Dawn</b></div>
+    <div class="chip">LEVEL <b id="difficulty">Easy</b></div>
+    <div class="chip">ATLAS <b>143 differences</b></div>
+    <div class="chip">CLEARED <b id="cleared">0 / 16</b></div>
+  </header>
+  <div id="objective"><span>OBJECTIVE: click every difference between the twins — fast finds build your CHAIN multiplier and bank +3s each.</span><span id="remainTop">8 REMAIN</span></div>
+  <main>
+    <section id="panels">
+      <div class="panel"><label>ORIGINAL <em id="leftCount">0 found</em></label><canvas id="left" width="460" height="520"></canvas></div>
+      <div class="panel"><label>THE TWIN — what changed? <em id="rightCount">8 hidden</em></label><canvas id="right" width="460" height="520"></canvas></div>
+    </section>
+    <aside>
+      <div class="card row"><div><h2>SCORE</h2><div class="big" id="score">0</div></div>
+        <div style="text-align:right"><h2>CHAIN RELAY</h2><div class="big" id="chain" style="color:#ff9f1c">x1</div></div></div>
+      <div class="card"><div class="row"><h2>CHAIN METER</h2><b id="bestChain">best x1</b></div>
+        <div class="bar" id="chainbar"><i style="width:8%"></i></div>
+        <div class="row" style="margin-top:6px"><h2>TIME BANK</h2><b id="time">1:30</b></div>
+        <div class="bar"><i id="timebar" style="width:100%"></i></div></div>
+      <div class="card row">
+        <div><h2>FOUND</h2><div class="big"><span id="found" style="color:#2ee66b">0</span><span id="foundOf" style="font-size:19px;color:#9fb0ff"> / 8</span></div></div>
+        <div style="text-align:center"><h2>LIVES</h2><div class="big" id="lives" style="color:#ff6b81;font-size:24px">♥♥♥♥♥</div></div>
+        <div style="text-align:right"><h2>HINTS</h2><div class="big" id="hints" style="color:#ff2e88">3</div></div>
+      </div>
+      <div class="card"><h2>ATLAS MAP — 16 SCENES</h2><div id="map"></div></div>
+      <div class="card"><h2>ACHIEVEMENTS</h2><div id="badges"></div></div>
+      <div class="card"><h2>EVENT LOG</h2><div id="log"></div></div>
+      <div class="btns"><button id="hintBtn">HINT (H)</button><button id="nextBtn" class="alt">NEXT ▸</button><button id="restartBtn" class="alt">RESTART</button></div>
+      <div class="card controls"><b>Click</b> either picture · <b>←↑↓→</b> move reticle · <b>Enter</b> mark · <b>H</b> hint −150 · <b>M</b> sound · wrong click: −5s, chain breaks, −1 ♥</div>
+    </aside>
+  </main>
+  <div id="toast"></div>
+  <div id="overlay"><div class="box"><h2 id="ovTitle">SCENE CLEAR!</h2><p id="ovText"></p><button id="ovBtn" style="padding:12px 34px;font-size:18px">CONTINUE ▸</button></div></div>
+</div>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>
